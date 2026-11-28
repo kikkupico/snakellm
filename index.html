@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GenAI Park: the snake edition</title>
+<meta name="description" content="Language models drawn as a snake crawling across a field: its body is the text, its heads are attention.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e6ebd6'/%3E%3Cpath d='M5 22C10 22 10 12 16 12S22 20 27 18' fill='none' stroke='%236f8a3a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="snake.css">
+<script>try{const t=localStorage.getItem('genai-park-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./">GenAI Park</a>
+    <span class="tag">the snake edition</span>
+    <a class="arch" href="../" title="The graph view of the full guide">Graph view</a>
+    <label class="pick"><span>Chapter</span><select id="chap" aria-label="Chapter"></select></label>
+    <button type="button" class="tbtn" id="theme" aria-label="Toggle theme"></button>
+  </header>
+  <div class="stagewrap">
+    <svg id="stage" viewBox="0 0 900 560" role="img" aria-label="A snake on a field. Its body is the text so far, one segment per word."></svg>
+    <details class="key">
+      <summary>Key</summary>
+      <dl>
+        <dt><svg viewBox="0 0 30 20"><path d="M3 12C10 6 20 16 27 9" class="k-body"/></svg></dt><dd>the body: the text so far</dd>
+        <dt><svg viewBox="0 0 30 20"><circle cx="15" cy="10" r="7" class="k-spot"/></svg></dt><dd>a spot ahead; size = how strongly it pulls</dd>
+        <dt><svg viewBox="0 0 30 20"><path d="M3 16C8 2 22 2 27 12" class="k-neck"/></svg></dt><dd>a head on a neck (attention)</dd>
+        <dt><svg viewBox="0 0 30 20"><path d="M3 10H27" class="k-src prompt"/></svg></dt><dd>laid by hand (prompt)</dd>
+        <dt><svg viewBox="0 0 30 20"><path d="M3 10H27" class="k-src work"/></svg></dt><dd>working written by the snake</dd>
+        <dt><svg viewBox="0 0 30 20"><path d="M3 10H27" class="k-src tool"/></svg></dt><dd>grafted on by a tool</dd>
+      </dl>
+    </details>
+  </div>
+  <aside class="panel">
+    <div class="ehead" id="ehead"></div>
+    <ol class="steps" id="steps" aria-label="Steps"></ol>
+    <div class="ctl">
+      <button type="button" class="pb" id="prev" aria-label="Back">←</button>
+      <span class="pos" id="pos"></span>
+      <button type="button" class="pb main" id="next"><span id="nextlab">Next</span> →</button>
+    </div>
+  </aside>
+</div>
+<script src="snake.js"></script>
+</body>
+</html>
