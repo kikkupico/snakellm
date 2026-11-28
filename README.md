@@ -2,6 +2,8 @@
 
 How language models work, drawn as a snake crawling across a field.
 
+Live: https://kikkupico.github.io/snakellm/
+
 - The path the snake leaves is the text; words are laid on the ground and never move.
 - The body is the context window.
 - Attention heads rise from the body on necks and reach back to the words they read.
