@@ -1,4 +1,4 @@
-/* GenAI Park, the snake edition.
+/* SnakeLLM.
    A language model drawn as a snake crawling out of its burrow across a field.
    - The path the snake leaves is the text. Words are laid on the ground and never move.
    - The body lies over the most recent stretch of path: that stretch is the context.
@@ -365,7 +365,7 @@ $('#prev').onclick=()=>{if(si>0)go(ci,si-1);else if(ci>0)go(ci-1,CH[ci-1].steps.
 addEventListener('keydown',e=>{if(e.target.closest('select'))return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
 
 /* theme */
-const THMK='genai-park-theme',tb=$('#theme');
+const THMK='snakellm-theme',tb=$('#theme');
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const syncT=()=>{tb.textContent=isDark()?'☀':'☾';tb.title=isDark()?'Light theme':'Dark theme'};
 tb.onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem(THMK,t)}catch(e){}syncT()};syncT();
