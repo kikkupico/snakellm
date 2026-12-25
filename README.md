@@ -27,4 +27,15 @@ python3 -m http.server
 
 Every step has a caption in the snake's terms and a note in machine-learning terms. Percentages are illustrative unless a note says otherwise.
 
+## The live snake
+
+`live/index.html` is a page where a real, tiny language model sets the pulls and the reader steers. The model is [SimpleStories-V2-1.25M](https://huggingface.co/SimpleStories/SimpleStories-V2-1.25M) by [Finke et al.](https://arxiv.org/abs/2504.09184) (MIT licence, per its model card). It is only run here, not trained.
+
+- `live/world.js`: the things to try, their captions, and the words that can be swapped. Start here to edit.
+- `live/live.js`: the panel; it builds scenes for `snake.js` to draw.
+- `live/model.js` runs the model; `live/convert.py` made `live/weights.js` from the published files.
+- `node live/check.js` tests what the captions claim against the model. Run it after any edit to `world.js`.
+
+Its rules: no typing; nothing faked, and whatever is only drawn or hand-picked is said to be; it works opened from disk. A head's name shows only while it is doing that job, and no caption says a look matters unless closing that head's eyes shows it.
+
 Split out of [genai-park](https://github.com/kikkupico/genai-park) (its `snake/` folder), with history.

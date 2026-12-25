@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steer the snake · SnakeLLM</title>
+<meta name="description" content="A small, real language model drawn as a snake. Swap words, close a head's eyes or shorten the body, and watch the pulls change.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e6ebd6'/%3E%3Cpath d='M5 22C10 22 10 12 16 12S22 20 27 18' fill='none' stroke='%236f8a3a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../snake.css">
+<link rel="stylesheet" href="live.css">
+<script>try{const t=localStorage.getItem('snakellm-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="../index.html">SnakeLLM</a>
+    <span class="tag">a live snake, steered by you</span>
+    <button type="button" class="tbtn" id="theme" aria-label="Toggle theme"></button>
+  </header>
+  <div class="stagewrap">
+    <svg id="stage" viewBox="0 0 900 560" role="img" aria-label="A snake on a field. The path it leaves is the text; the spots ahead are the words a real language model might lay next."></svg>
+  </div>
+  <aside class="panel">
+    <div class="ehead" id="ehead"></div>
+    <div class="scroll" id="scroll">
+      <section>
+        <h3>Things to try</h3>
+        <div class="row" id="tries"></div>
+        <p class="say" id="say"></p>
+        <p class="mlnote" id="mlnote"></p>
+      </section>
+      <section>
+        <h3>The path <small>tap an outlined word to swap it</small></h3>
+        <div class="row path" id="path"></div>
+        <div class="row swaps" id="swaps" hidden></div>
+      </section>
+      <section>
+        <h3>Spots ahead <small>tap one to lay it</small></h3>
+        <div id="spots"></div>
+        <p class="fine" id="rest"></p>
+      </section>
+      <section>
+        <h3>Heads in the hood</h3>
+        <div id="heads"></div>
+        <details id="others"><summary>The other 13 heads</summary><div id="more"></div></details>
+      </section>
+      <section>
+        <h3>Settings</h3>
+        <label class="set"><span>Temperature</span><input type="range" id="temp" min="0.2" max="1.6" step="0.1"><output id="tempo"></output></label>
+        <label class="set"><span>Body length</span><input type="range" id="len" min="3" max="20" step="1"><output id="leno"></output></label>
+        <div class="set"><span>View</span><span class="row"><button type="button" class="opt" id="above">From above</button><button type="button" class="opt" id="under">Strata</button></span></div>
+        <p class="fine" id="nine" hidden>The strata view draws only the last nine words. The drop under each stratum is the newest word's.</p>
+      </section>
+      <section>
+        <details><summary>What is real here</summary>
+          <p>The pulls, the sightlines and the words beside the strata all come from a real language model running in this page. Nothing is sent anywhere.</p>
+          <p>The model wasn't made for this site. It is <a href="https://huggingface.co/SimpleStories/SimpleStories-V2-1.25M" target="_blank" rel="noopener">SimpleStories-V2-1.25M</a> by <a href="https://arxiv.org/abs/2504.09184" target="_blank" rel="noopener">Finke et al.</a> (MIT licence): 1.2 million weights in four layers, trained on simple stories and knowing about 4,000 words and pieces of words. Its weights are rounded to 8 bits here to make the page smaller.</p>
+          <p>The burrow is real too: it is the mark the model learned to see at the start of every story.</p>
+          <p>Some things were chosen. The hood shows three of the model's sixteen heads, picked because their work is easy to read; the rest are listed under them. The starting stories were picked because they show something clearly. The words offered for swapping are a short list. The body is far shorter than the 2,048 tokens the model was built for.</p>
+          <p>Some things are only drawn: the grain of the ground, and where the words lie on the field.</p>
+        </details>
+      </section>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+    <div class="ctl">
+      <button type="button" class="pb" id="prev" aria-label="Back: take the last word away">←</button>
+      <span class="pos" id="pos"></span>
+      <button type="button" class="pb main" id="next"><span id="nextlab">Next</span> →</button>
+    </div>
+  </aside>
+</div>
+<!-- snake.js fills these for the chapters; here they stay hidden -->
+<div hidden><select id="chap"></select><ol id="steps"></ol><p id="refs"></p></div>
+<noscript><p class="nojs">The live snake needs JavaScript turned on.</p></noscript>
+<script src="weights.js"></script>
+<script src="model.js"></script>
+<script src="world.js"></script>
+<script src="../snake.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
