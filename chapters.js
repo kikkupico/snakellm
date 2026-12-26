@@ -227,7 +227,7 @@ const PARTS=[
   ml:`Encoder and decoder are still recurrent, so they still compute one step after another. <b>Left open:</b> is the recurrence needed at all?`},
 ]},
 
-{id:'2017',yr:'2017',title:'The many-headed snake',sub:'The transformer: heads at the front look back along the body',len:24,max:18,hydra:true,refs:['vaswani','rope'],steps:[
+{id:'2017',play:['index','steer a small, real model, and close its heads\' eyes'],yr:'2017',title:'The many-headed snake',sub:'The transformer: heads at the front look back along the body',len:24,max:18,hydra:true,refs:['vaswani','rope'],steps:[
  {path:S,cap:`No stomach. This snake is long, and its whole body is context. Like Adisesha, it spreads a hood of heads around its main head, all alike. They stay in the hood and don't crawl along the body; each turns and looks back at whatever part of it matters, and its coloured sightline shows where.`,
   ml:`A transformer keeps every token in its context; there is no single running state. Three heads are drawn here; real models have dozens per layer.`},
  {path:S,heads:[{...HWHO,t:{1:.78,5:.12,0:.1}}],
