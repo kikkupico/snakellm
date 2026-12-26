@@ -68,6 +68,9 @@ select{font:500 .85rem Inter,sans-serif;color:var(--ink);background:var(--panel)
 .steps .ml b{font-weight:600;color:var(--ink)}
 .steps .ml sup{line-height:0}
 .steps li.cur .ml{display:block}
+.play{margin:0;padding:2px 20px 12px;font-size:.85rem}.play:empty{display:none}
+.play a{display:block;padding:9px 12px;border:1px solid var(--rule);border-radius:9px;color:var(--muted);text-decoration:none}
+.play a:hover{background:var(--panel2);color:var(--ink)}.play b{font-weight:600;color:var(--ink)}
 .refs{margin:0;padding:4px 20px 14px;font-size:.75rem;color:var(--muted)}.refs:empty{display:none}
 .refs a{color:inherit}.refs a:hover{color:var(--ink)}
 :focus-visible{outline:2px solid var(--spot);outline-offset:1px}

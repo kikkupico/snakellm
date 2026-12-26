@@ -1,10 +1,11 @@
 /* SnakeLLM: the chapters. Loaded before snake.js, which draws them.
 
-   A chapter:  {id, yr, title, sub, len, max, hydra, refs, steps}
+   A chapter:  {id, yr, title, sub, len, max, hydra, refs, play, steps}
      len    the snake's length in words: its context window
      max    the most words any step lays, which sets the spacing
      hydra  true for transformers: the snake has a hood of three heads
      refs   papers, by their key in REFS
+     play   the page in live/ where the reader can try it, and what to do there
    A step is a complete scene. `cap` is the caption in the snake's terms, `ml` the same thing in machine-learning terms. The rest is drawn:
      path     every word on the ground, in order. Prefixes: ^ laid by hand, ~ working, + laid by a tool;
               then - if it continues the word before it, as in 'purr','-ed'
@@ -135,7 +136,7 @@ const PARTS=[
   ml:`The parts: the basic loop, architectures, training, using a trained model, the cost of running one, and interpretability. This covers language models only. Each step has a plain caption and, below it, the same thing in machine-learning terms.`},
 ]},
 
-{id:'stones',yr:'Tokens and embeddings',title:'What a stone is',sub:'Pieces of words, and how each one tastes',len:12,max:15,refs:['bpe','bengio'],steps:[
+{id:'stones',play:['tastes','taste real words, and cut some into tokens'],yr:'Tokens and embeddings',title:'What a stone is',sub:'Pieces of words, and how each one tastes',len:12,max:15,refs:['bpe','bengio'],steps:[
  {path:['the','kitten','purr','-ed','by','the','pond'],cap:`So far every stone was a whole word. Really the snake has a fixed set of stones, and many of them are only pieces. ${W('the')} and ${W('pond')} have stones of their own; here ${W('purred')} takes two.`,
   ml:`Text is split into <b>tokens</b> from a fixed vocabulary, typically tens of thousands to a few hundred thousand of them. This split is illustrative: every model's tokenizer cuts differently.`},
  {path:['t','-h','-e','k','-i','-t','-t','-e','-n','p','-u','-r','-r','-e','-d'],cap:`Why not one stone per letter? The set would be tiny, but the same words make a far longer path, and the body covers less of the story: three words in, the tail has already left ${W('the')}. One stone per word fails the other way: the set never ends, and a new word has no stone.`,
@@ -152,7 +153,7 @@ const PARTS=[
   ml:`Tokens used in similar contexts get nearby vectors, usually compared by the cosine of the angle between them. A single number in the vector rarely means anything by itself; the last part returns to that.`},
 ]},
 
-{id:'draw',yr:'Sampling',title:'Choosing a spot',sub:'Temperature, top-k and top-p',len:12,max:11,refs:['topk','topp'],steps:[
+{id:'draw',play:['draw','turn the temperature, top-k and top-p yourself'],yr:'Sampling',title:'Choosing a spot',sub:'Temperature, top-k and top-p',len:12,max:11,refs:['topk','topp'],steps:[
  {path:S,fan:DR,cap:`The pulls say how likely each word is, not which one gets laid. Something has to choose. Always taking the strongest is one way, but such paths are dull, and on open ground they tend to go round in circles.`,
   ml:`Greedy decoding: take the most likely token every time. On open-ended text it tends to fall into repetition (Holtzman et al., 2019).`},
  {path:[...S,'purred'],cap:`Drawing by chance, in proportion to the pull, gives livelier paths. This time ${W('purred')} won over the stronger ${W('slept')}. The risk is that now and then a very weak spot wins, and every later move has to live with it.`,
@@ -173,7 +174,7 @@ const PARTS=[
 /* ======== How the snake grew ======== */
 {title:'How the snake grew',chapters:[
 
-{id:'1948',yr:'1948',title:'The two-word snake',sub:'n-gram models: count what followed the last two words',len:2,max:18,refs:['shannon','bengio'],steps:[
+{id:'1948',play:['tracks','wear in a path of your own'],yr:'1948',title:'The two-word snake',sub:'n-gram models: count what followed the last two words',len:2,max:18,refs:['shannon','bengio'],steps:[
  {path:S,cap:`This snake is tiny: its body covers only the last two words. The path behind it is written, but it can't feel any of it.`,
   ml:`An n-gram model (here n = 3) conditions only on the previous two tokens.`},
  {path:S,note:{h:'tracks after “then it”',lines:['slept 31 · purred 20 · swam 18','ran 17 · quacked 14']},fan:[['purred',.2],['slept',.31],['swam',.18],['ran',.17],['quacked',.14]],
@@ -431,7 +432,7 @@ const PARTS=[
 /* ======== Moving quickly ======== */
 {title:'Moving quickly',chapters:[
 
-{id:'cache',yr:'2017 on',title:'Scent on the scales',sub:'The KV cache: each word is tasted once, and its scent is kept',len:20,max:23,hydra:true,refs:['pope','mqa','gqa'],steps:[
+{id:'cache',play:['scent','swap a word and count the work'],yr:'2017 on',title:'Scent on the scales',sub:'The KV cache: each word is tasted once, and its scent is kept',len:20,max:23,hydra:true,refs:['pope','mqa','gqa'],steps:[
  {path:PS,at:-1,cap:`Back to the long snake with heads. This time the first six words were laid by hand. Watch what the snake leaves on its own scales.`,
   ml:`This chapter is about the cost of running the model, not what it predicts. The text is a six-token prompt, then generation.`},
  {path:PS.slice(0,6),marks:true,fresh:[0,1,2,3,4,5],cap:`It crosses the hand-laid stretch in one go. As each scale settles on a word, it takes that word's scent, drawn out by the ground: what the word offers a searching head, and what it hands over once found. One dot per head.`,
@@ -470,7 +471,7 @@ const PARTS=[
   ml:`The acceptance rule makes the output distribution identical to the large model's. The speed-up depends on how often the draft is accepted, typically 2–3× in practice.`},
 ]},
 
-{id:'light',yr:'2015 on',title:'Lighter ground',sub:'Quantization and distillation: less to read per move',len:24,max:20,hydra:true,refs:['gptq','distill'],steps:[
+{id:'light',play:['light','round a real model down to 2 bits'],yr:'2015 on',title:'Lighter ground',sub:'Quantization and distillation: less to read per move',len:24,max:20,hydra:true,refs:['gptq','distill'],steps:[
  {path:S,ground:true,lens:true,fan:PF,cap:`Every move reads the whole ground: every line, in every stratum. When the ground is vast, that reading is most of the wait. So people look for ways to have less of it to read.`,
   ml:`A model with 70 billion weights at 16 bits each is 140 GB, read from memory for every token generated. One read can serve a whole batch of users at once.`},
  {path:S,ground:true,lens:true,grain:'coarse',was:'set',fan:[['purred',.6],['slept',.25],['swam',.08],['ran',.04],['quacked',.03]],cap:`One way is to draw the grain coarsely. Let each line point in one of only a few directions, and turn it to the nearest. Dashed lines show where it was. Every line is slightly off, yet the pulls hardly move.`,

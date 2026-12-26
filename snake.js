@@ -305,12 +305,13 @@ function draw(ch,st,k){
   // spots ahead
   if(st.fan&&k.a>0){const gf=el('g',{opacity:k.a},gScene),P0=at(sH+Math.max(sp*1.25,95)),v=[P0.x-Fh.x,P0.y-Fh.y];
     const angs=[0,.62,-.62,1.24,-1.24,1.8];
-    st.fan.forEach(([w,p,c],i)=>{const a=angs[i],x=Fh.x+v[0]*Math.cos(a)-v[1]*Math.sin(a),y=Fh.y+v[0]*Math.sin(a)+v[1]*Math.cos(a);
-      const r=8+22*Math.sqrt(p),uu=unit(x-Fh.x,y-Fh.y),cc=c?' cut':'';   // c: cut by top-k / top-p
+    st.fan.forEach(([w,p,c],i)=>{const a=angs[i],r=8+22*Math.sqrt(p),x=clamp(Fh.x+v[0]*Math.cos(a)-v[1]*Math.sin(a),r+4,896-r),y=Fh.y+v[0]*Math.sin(a)+v[1]*Math.cos(a);
+      const uu=unit(x-Fh.x,y-Fh.y),cc=c?' cut':'';   // c: cut by top-k / top-p
       el('line',{x1:Fh.x,y1:Fh.y,x2:x-uu[0]*r,y2:y-uu[1]*r,class:'feeler'+cc},gf);
       el('circle',{cx:x,cy:y,r,class:'spotc'+cc+(w===st.truth?' truth':'')},gf);
-      const anc=Math.abs(uu[0])<.35?'middle':uu[0]>0?'start':'end';
-      txt(w,{x:x+uu[0]*(r+6),y:y+uu[1]*(r+6)+5+(anc==='middle'?(uu[1]>0?8:-4):0),'text-anchor':anc,class:'spotl'+cc},gf);
+      const tx=x+uu[0]*(r+6),tw=w.length*8,off=Math.abs(uu[0])>=.35&&(uu[0]>0?tx+tw>898:tx-tw<2);     // no room beside the spot: the word goes above it
+      const anc=off||Math.abs(uu[0])<.35?'middle':uu[0]>0?'start':'end';
+      if(off)txt(w,{x:clamp(x,tw/2+4,896-tw/2),y:y-r-5,'text-anchor':'middle',class:'spotl'+cc},gf);else txt(w,{x:tx,y:y+uu[1]*(r+6)+5+(anc==='middle'?(uu[1]>0?8:-4):0),'text-anchor':anc,class:'spotl'+cc},gf);
       txt(pct(p),{x,y:y+4,'text-anchor':'middle',class:'spotp'+cc},gf);
       if(c)el('line',{x1:x-r*.7,y1:y-r*.7,x2:x+r*.7,y2:y+r*.7,class:'cutx'},gf)})}
   const gl=el('g',{opacity:k.a},gScene);
@@ -371,9 +372,11 @@ function renderPanel(){
     stepsEl.innerHTML=ch.steps.map(st=>`<li><button type="button"><span class="cap">${st.cap}</span><span class="ml">${st.ml}</span></button></li>`).join('');
     [...stepsEl.children].forEach((li,i)=>li.firstChild.onclick=()=>go(ci,i));
     $('#refs').innerHTML=(ch.refs||[]).length?'Papers: '+ch.refs.map(r=>`<a href="${REFS[r][1]}" target="_blank" rel="noopener">${REFS[r][0]}</a>`).join(' · '):'';
+    if($('#play'))$('#play').innerHTML=ch.play?`<a href="live/${ch.play[0]}.html"><b>Play with this:</b> ${ch.play[1]} →</a>`:'';
     $('#scroll').scrollTop=0}
   [...stepsEl.children].forEach((li,i)=>{li.className=i<si?'past':i===si?'cur':'';
     if(i===si)li.firstChild.setAttribute('aria-current','step');else li.firstChild.removeAttribute('aria-current')});
+  if(last)$('#play')?.scrollIntoView({block:'nearest'});   // the step itself comes second, so it wins if both don't fit
   stepsEl.children[si].scrollIntoView({block:'nearest'});
   $('#live').textContent=stepsEl.children[si].querySelector('.cap').textContent;
   $('#pos').textContent=`${si+1} / ${n}`;

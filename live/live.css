@@ -1,5 +1,4 @@
 /* The live page's panel. Colours and the field come from ../snake.css. */
-.tbtn{margin-left:auto}
 .scroll section{padding:12px 18px;border-bottom:1px solid var(--rule)}
 .scroll section:last-child{border-bottom:0}
 .scroll h3{margin:0 0 7px;font:600 .82rem Inter,sans-serif}
@@ -39,3 +38,10 @@ details p{font-size:.82rem;margin:8px 0 0}details a{color:inherit}
 .set output{font-size:.76rem;color:var(--muted);text-align:right}
 .set .row{grid-column:2/4}
 .lid{stroke:var(--snake-d);stroke-width:1.8;stroke-linecap:round}
+.spot.more{grid-template-columns:92px 1fr 40px 34px}
+.spot.cut .n,.spot.cut .v{opacity:.45}.spot.cut .bar i{opacity:.25}
+.row.lists{align-items:center;margin-bottom:4px}.row.lists .fine{margin:0;width:58px}
+.tracks{margin-top:8px}.tracks p{margin:0;padding:2px 6px;font-size:.78rem;color:var(--muted);border-left:3px solid transparent}
+.tracks .hit{color:var(--ink);border-color:var(--spot)}.tracks b{font-weight:600;color:var(--prompt)}.tracks i{font-style:normal;font-weight:600;color:var(--spot)}
+.spot.wide{grid-template-columns:98px 1fr 92px}.spot .v{white-space:nowrap}
+.opt:disabled{opacity:.4;cursor:default}
