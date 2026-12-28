@@ -37,7 +37,6 @@ details p{font-size:.82rem;margin:8px 0 0}details a{color:inherit}
 .set input{width:100%;min-width:0;accent-color:var(--th)}
 .set output{font-size:.76rem;color:var(--muted);text-align:right}
 .set .row{grid-column:2/4}
-.lid{stroke:var(--snake-d);stroke-width:1.8;stroke-linecap:round}
 .spot.more{grid-template-columns:92px 1fr 40px 34px}
 .spot.cut .n,.spot.cut .v{opacity:.45}.spot.cut .bar i{opacity:.25}
 .row.lists{align-items:center;margin-bottom:4px}.row.lists .fine{margin:0;width:58px}

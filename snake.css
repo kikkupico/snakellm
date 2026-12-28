@@ -1,21 +1,24 @@
 :root{
   --bg:#f4efe3;--panel:#fbf8f0;--panel2:#f0eadb;--ink:#2b2a26;--muted:#696356;--rule:#d9d0bc;
-  --field:#e9ead2;--field2:#dfe2c4;--contour:#c9ceaa;--trail:#d8cfae;--stone:#f3eedc;--hole:#2f2a1d;
+  --field:#e9ead2;--contour:#c9ceaa;--trail:#d8cfae;--stone:#f3eedc;--hole:#2f2a1d;
   --snake:#7d9442;--snake-d:#41521f;--snake-l:#a9bd6c;--belly:#c9d48f;
   --spot:#c9822b;--h1:#1f7a74;--h2:#c0612b;--h3:#7a4f8c;
   --prompt:#355f8c;--work:#a8720e;--tool:#b23a2e;--draft:#7f8794;
+  --eye:#fffdf4;--pupil:#1d1c14;--mark:#5f7430;--earth:#d9c79c;--earth-d:#8f7a4c;
   --th:#7d9442;color-scheme:light dark;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1b1a17;--panel:#25241f;--panel2:#2e2c26;--ink:#ede7d7;--muted:#a69e8b;--rule:#3b3830;
-  --field:#22251b;--field2:#272b1f;--contour:#333a27;--trail:#3a3626;--stone:#6f6a55;--hole:#0c0b07;
+  --field:#22251b;--contour:#333a27;--trail:#3a3626;--stone:#6f6a55;--hole:#0c0b07;
   --snake:#8ea64f;--snake-d:#141a08;--snake-l:#b4c97a;--belly:#5d6d2c;
+  --eye:#efe9d6;--pupil:#12110b;--mark:#6d8238;--earth:#4a4230;--earth-d:#2a2519;
   --spot:#e3a24f;--h1:#5cb8b0;--h2:#e88a55;--h3:#b88fcb;
   --prompt:#8fb6e0;--work:#e3b05c;--tool:#e2705f;--draft:#aab3c0;--th:#a9c165}}
 :root[data-theme="dark"]{
   --bg:#1b1a17;--panel:#25241f;--panel2:#2e2c26;--ink:#ede7d7;--muted:#a69e8b;--rule:#3b3830;
-  --field:#22251b;--field2:#272b1f;--contour:#333a27;--trail:#3a3626;--stone:#6f6a55;--hole:#0c0b07;
+  --field:#22251b;--contour:#333a27;--trail:#3a3626;--stone:#6f6a55;--hole:#0c0b07;
   --snake:#8ea64f;--snake-d:#141a08;--snake-l:#b4c97a;--belly:#5d6d2c;
+  --eye:#efe9d6;--pupil:#12110b;--mark:#6d8238;--earth:#4a4230;--earth-d:#2a2519;
   --spot:#e3a24f;--h1:#5cb8b0;--h2:#e88a55;--h3:#b88fcb;
   --prompt:#8fb6e0;--work:#e3b05c;--tool:#e2705f;--draft:#aab3c0;--th:#a9c165;color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
@@ -38,6 +41,8 @@ select{font:500 .85rem Inter,sans-serif;color:var(--ink);background:var(--panel)
 .key dt svg{width:30px;height:20px;display:block}.key dd{margin:0}
 .k-body{fill:none;stroke:var(--snake);stroke-width:6;stroke-linecap:round}
 .k-spot{fill:var(--spot);fill-opacity:.25;stroke:var(--spot);stroke-width:1.5}
+.k-body.line{stroke:var(--snake-d);stroke-width:8.5}
+.k-eye{fill:var(--eye);stroke:var(--snake-d);stroke-width:.9}.k-iris{fill:var(--h1)}
 .k-hood{fill:var(--snake);stroke:var(--snake-d);stroke-width:1.2}
 .k-sight{stroke:var(--h1);stroke-width:1.6;stroke-dasharray:1 3;stroke-linecap:round}
 .k-trail{stroke:var(--trail);stroke-width:8;stroke-linecap:round}
@@ -102,6 +107,7 @@ select{font:500 .85rem Inter,sans-serif;color:var(--ink);background:var(--panel)
 .look{fill:none;stroke-linecap:round}
 .faintlook{fill:none;stroke:var(--muted);stroke-width:.9;stroke-dasharray:2 4;opacity:.55}
 .backarrow{fill:none;stroke:var(--tool);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dropshine{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;opacity:.75}
 .k-drop{fill:var(--prompt)}
 
 /* opened drops */
@@ -112,19 +118,32 @@ select{font:500 .85rem Inter,sans-serif;color:var(--ink);background:var(--panel)
 
 /* path and burrow */
 .trail{fill:none;stroke:var(--trail);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
-.stone{fill:var(--stone);stroke:var(--snake-d);stroke-width:.8;stroke-opacity:.5}
+.stone{fill:var(--stone);stroke:var(--earth-d);stroke-width:1.4}
+.stoneshine{fill:#fff;opacity:.45}
 .stone.prompt{fill:var(--prompt)}.stone.work{fill:var(--work)}.stone.tool{fill:var(--tool)}
-.mound{fill:var(--field2);stroke:var(--contour);stroke-width:1.5}
-.hole{fill:var(--hole)}
+.mound{fill:var(--earth);stroke:var(--earth-d);stroke-width:2}
+.rim{fill:var(--earth-d)}
+.hole{fill:var(--hole)}.darkstop{stop-color:var(--hole)}
+.crumb{fill:var(--earth);stroke:var(--earth-d);stroke-width:1.4}
+.moundshine{fill:none;stroke:var(--stone);stroke-width:2.4;stroke-linecap:round;opacity:.7}
 
 /* snake */
-.body{fill:var(--snake);stroke:var(--snake-d);stroke-width:1.6;stroke-linejoin:round}
-.spine{fill:none;stroke:var(--snake-l);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:2 7;opacity:.8}
-.scale{fill:var(--belly);stroke:var(--snake-d);stroke-width:1}
+.body{fill:var(--snake);stroke:var(--snake-d);stroke-width:2.2;stroke-linejoin:round}
+.shade{fill:var(--hole);opacity:.16}
+.flank{fill:var(--mark)}
+.under{fill:var(--snake-d);opacity:.22}
+.shine{fill:var(--snake-l);opacity:.75}
+.scale{fill:var(--belly);stroke:var(--snake-d);stroke-width:1.2}
 .scale.prompt{fill:var(--prompt)}.scale.work{fill:var(--work)}.scale.tool{fill:var(--tool)}
-.headshape{fill:var(--snake);stroke:var(--snake-d);stroke-width:1.6}
-.eye{fill:var(--snake-d)}
-.tongue{fill:none;stroke:var(--tool);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.headshape{fill:var(--snake);stroke:var(--snake-d);stroke-width:2.2;stroke-linejoin:round}
+.crest{fill:var(--mark)}
+.nostril,.pupil{fill:var(--pupil)}
+.eyewhite{fill:var(--eye);stroke:var(--snake-d);stroke-width:1.6}
+.iris{fill:var(--spot);stroke:none}.iris.h1{fill:var(--h1)}.iris.h2{fill:var(--h2)}.iris.h3{fill:var(--h3)}
+.glint{fill:#fff}
+.eyelid{fill:var(--snake-l);stroke:var(--snake-d);stroke-width:1.6}
+.lid{fill:none;stroke:var(--snake-d);stroke-width:2;stroke-linecap:round}
+.tongue{fill:none;stroke:var(--tool);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* chips */
 .chip rect{fill:var(--panel);stroke:var(--rule);stroke-width:1.1}
@@ -144,9 +163,12 @@ select{font:500 .85rem Inter,sans-serif;color:var(--ink);background:var(--panel)
 .spotp{font:500 11.5px 'JetBrains Mono',ui-monospace,monospace;fill:var(--spot);paint-order:stroke;stroke:var(--field);stroke-width:4px}
 
 /* necks (attention heads) */
-.hoodline *{fill:var(--snake);stroke:var(--snake-d);stroke-width:3.2;stroke-linejoin:round}
-.hoodfill *{fill:var(--snake);stroke:none}
-.hoodrib{stroke:var(--snake-l);stroke-width:2;stroke-linecap:round;stroke-dasharray:2 5;opacity:.85}
+.hoodline *{fill:var(--snake);stroke:var(--snake-d);stroke-width:4.4;stroke-linejoin:round}
+.neck,.slope{fill:var(--snake)}
+.web{fill:var(--mark)}
+.crease{fill:var(--snake-d)}
+.throat{fill:var(--belly)}
+.scute{fill:none;stroke:var(--snake-d);stroke-width:1.1;stroke-linecap:round;opacity:.5}
 .sight{fill:none;stroke-linecap:round;stroke-dasharray:1 5}
 .bite{fill:none;stroke-width:2}
 .bite.h1{stroke:var(--h1)}.bite.h2{stroke:var(--h2)}.bite.h3{stroke:var(--h3)}
@@ -172,7 +194,7 @@ select{font:500 .85rem Inter,sans-serif;color:var(--ink);background:var(--panel)
 .scout{fill:none;stroke:var(--draft);stroke-width:5;stroke-linecap:round;opacity:.75}
 .scout.ok{stroke:var(--snake)}.scout.no{opacity:.4}
 .spotp.score{font-size:13px;fill:var(--ink)}
-.scouthead{fill:var(--draft);stroke:var(--snake-d);stroke-width:1}
+.chalk .headshape{fill:var(--draft)}.chalk .crest,.chalk .shine{display:none}.chalk .iris{fill:var(--draft)}
 .stone.draft{fill:none;stroke:var(--draft);stroke-width:1.4;stroke-dasharray:2 2}
 .chip.draft rect{fill:var(--panel);stroke:var(--draft);stroke-width:1.4;stroke-dasharray:3 3}
 .chip.draft text{fill:var(--muted);font-style:italic}

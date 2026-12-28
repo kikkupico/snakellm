@@ -68,8 +68,16 @@ function setGrain(g){grainNow=g;setTile(g)}
 setGrain(grainNow);
 el('rect',{x:0,y:0,width:900,height:560,fill:'url(#grain)'},gField);
 {const b=at(S0),back=d=>({x:b.x-d*Math.cos(b.a),y:b.y-d*Math.sin(b.a),a:b.a});   // the burrow
- el('ellipse',{rx:22,ry:28,transform:place(back(8)),class:'mound'},gField);
- el('ellipse',{rx:11,ry:17,transform:place(back(4)),class:'hole'},gField)}
+ const m=back(8),e=back(4);
+ el('ellipse',{rx:26,ry:33,transform:`translate(3 6) ${place(m)}`,class:'shade'},gField);
+ el('path',{d:'M-24 -6C-26 -20 -15 -33 -2 -32C12 -33 22 -21 22 -8C26 4 21 20 11 27C0 35 -15 31 -20 20C-26 13 -23 4 -24 -6Z',transform:place(m),class:'mound'},gField);
+ el('ellipse',{rx:15,ry:22,transform:place(e),class:'rim'},gField);
+ el('ellipse',{rx:11.5,ry:18,transform:place(e),class:'hole'},gField);
+ el('ellipse',{rx:13,ry:20,transform:place(e)},el('clipPath',{id:'mouth'},defs));
+ el('path',{d:'M-18 -14C-17 -20 -13 -25 -8 -27M-20 6C-19 12 -16 17 -12 20',class:'moundshine',transform:place(m)},gField);
+ for(const[x,y,r]of[[-29,-17,2.4],[-31,10,3.2],[-25,23,2],[4,-38,2.8],[17,33,2.6],[24,27,1.7]])el('ellipse',{cx:x,cy:y,rx:r*1.3,ry:r,transform:place(m),class:'crumb'},gField);
+ const f=forward(b),lg=el('linearGradient',{id:'dark',gradientUnits:'userSpaceOnUse',x1:b.x-f[0]*2,y1:b.y-f[1]*2,x2:b.x+f[0]*19,y2:b.y+f[1]*19},defs);
+ el('stop',{offset:.15,class:'darkstop'},lg);el('stop',{offset:1,class:'darkstop','stop-opacity':0},lg)}
 const gScene=el('g',{},svg);
 
 /* ---------- parts shared by the two views ---------- */
@@ -89,26 +97,91 @@ function chipAt(s,w){const p=at(s),a=at(s-60),b=at(s+60),n=outward({a:Math.atan2
   return{x:clamp(p.x+n[0]*d,cw/2+6,894-cw/2),y:p.y+n[1]*d}}
 function pathAlong(a,b){let d='';for(let s=a;s<b;s+=4){const p=at(s);d+=(d?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}const p=at(b);return(d||`M${p.x} ${p.y}`)+'L'+p.x.toFixed(1)+' '+p.y.toFixed(1)}
 
-function mainHead(g,p,tongue){const h=el('g',{transform:place(p)},g);
-  if(tongue)el('path',{d:'M14 0L26 0M26 0L31 -4M26 0L31 4',class:'tongue',opacity:tongue},h);
-  el('path',{d:'M-8 -11C6 -12 18 -6 18 0C18 6 6 12 -8 11Z',class:'headshape'},h);
-  for(const y of[-5.5,5.5])el('circle',{cx:6,cy:y,r:2.2,class:'eye'},h)}
-function hoodHead(g,p,opacity){const h=el('g',{transform:place(p),opacity},g);
-  el('path',{d:'M-7 -8.5C5 -9.5 13 -4.5 13 0C13 4.5 5 9.5 -7 8.5Z',class:'headshape'},h);
-  for(const y of[-4.2,4.2])el('circle',{cx:4,cy:y,r:1.8,class:'eye'},h)}
+/* ---------- the snake ----------
+   Drawn from above, lit from the top left. A body or a neck is a tube: a line of points {x,y,a} with a half-width at each. */
+const LIGHT=[-.45,-.9];
+const xy=(x,y)=>x.toFixed(1)+' '+y.toFixed(1);
+// a band along the points, from offset f(i) on one side to offset b(i) on the other
+function band(pts,f,b){const L=[],R=[];pts.forEach((p,i)=>{const n=outward(p),u=f(i),v=b(i);L.push(xy(p.x+n[0]*u,p.y+n[1]*u));R.push(xy(p.x+n[0]*v,p.y+n[1]*v))});
+  return'M'+[...L,...R.reverse()].join('L')+'Z'}
+// how far the light falls across the tube at a point: 1 or -1 when it comes from the side, 0 when it runs along it
+const lit=p=>{const n=outward(p);return n[0]*LIGHT[0]+n[1]*LIGHT[1]};
+/* the markings run down both flanks and leave the back clear for the words' scales. `from` is where they are counted from,
+   so that they travel with the snake. */
+function tube(g,pts,hw,from=0){
+  const w=i=>hw[i],out=band(pts,w,i=>-hw[i]);
+  el('path',{d:out,class:'shade',transform:'translate(2.5 5)'},g);
+  el('path',{d:out,class:'body'},g);
+  let marks='',was;const step=17;
+  for(let i=0,s=from;i<pts.length;i++){if(i)s+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+    const k=Math.floor(s/step);if(i&&k!==was&&hw[i]>4.5){const p=pts[i],n=outward(p),f=forward(p);
+      for(const e of[1,-1]){const h=hw[i]-.6,P=(u,v)=>xy(p.x+f[0]*u+n[0]*e*v,p.y+f[1]*u+n[1]*e*v);marks+=`M${P(-5.5,h)}C${P(-4,h*.36)} ${P(4,h*.36)} ${P(5.5,h)}Z`}}
+    was=k}
+  if(marks)el('path',{d:marks,class:'flank'},g);
+  el('path',{d:band(pts,i=>-lit(pts[i])*hw[i]*.94,i=>-lit(pts[i])*hw[i]*.45),class:'under'},g);
+  el('path',{d:band(pts,i=>lit(pts[i])*hw[i]*.72,i=>lit(pts[i])*hw[i]*.46),class:'shine'},g)}
 
-/* The hood: a crown of heads fanned around the main head on short necks, like Adisesha's canopy seen side-on.
-   It opens on the inner side only, which keeps it clear of the word chips. */
-const SLOT=[40,85,130],CROWN=50;                                                // degrees from straight ahead
-function hoodSpots(root,fw,up){return SLOT.map(a=>{const t=a*Math.PI/180,
-  d=[fw[0]*Math.cos(t)+up[0]*Math.sin(t),fw[1]*Math.cos(t)+up[1]*Math.sin(t)];return{d,x:root.x+d[0]*CROWN,y:root.y+d[1]*CROWN,a:Math.atan2(d[1],d[0])}})}
-function hood(g,root,spots,M,opacity){
-  // one fused shape: draw every piece outlined, then every piece again unoutlined, so only the outer edge keeps a line
-  const gh=el('g',{opacity},g),pieces=c=>{const q=el('g',{class:c},gh);
-    el('path',{d:'M'+[root,M,...spots].map(P=>P.x.toFixed(1)+' '+P.y.toFixed(1)).join('L')+'Z'},q);
-    spots.forEach(P=>el('circle',{cx:P.x,cy:P.y,r:15},q));el('circle',{cx:M.x,cy:M.y,r:17},q)};
-  pieces('hoodline');pieces('hoodfill');
-  spots.forEach(P=>el('line',{x1:root.x+P.d[0]*10,y1:root.y+P.d[1]*10,x2:P.x-P.d[0]*9,y2:P.y-P.d[1]*9,class:'hoodrib'},gh))}
+/* a head: wide at the jaw, narrow at the neck and the snout, with an eye bulging on each side.
+   z: size;  iris: the colour of its eyes, 'h1' to 'h3', the same as its sightline;  gaze: the direction it looks in;  shut: eyes closed */
+const HEAD='M-14 -6C-11 -11.5 -5 -14.5 2 -13.5C10 -12.5 21 -8.5 21 0C21 8.5 10 12.5 2 13.5C-5 14.5 -11 11.5 -14 6C-15 2 -15 -2 -14 -6Z';
+function snakeHead(g,p,{z=1,cls='',iris='',gaze=p.a,shut,tongue,opacity=1}={}){
+  const h=el('g',{transform:place(p)+` scale(${z})`,class:cls,opacity},g),
+    local=(x,y)=>[x*Math.cos(p.a)+y*Math.sin(p.a),-x*Math.sin(p.a)+y*Math.cos(p.a)];      // a direction on the page, as the head has it
+  if(tongue)el('path',{d:'M18 0C23 -2 26 2 30 0M30 0C32 -1 33 -3 36 -4.5M30 0C32 1 33 3 36 4.5',class:'tongue',opacity:tongue},h);
+  const s=local(1.5,3.5),l=local(...LIGHT);
+  el('path',{d:HEAD,transform:`translate(${s})`,class:'shade'},h);
+  el('path',{d:HEAD,class:'headshape'},h);
+  el('path',{d:'M-13 0C-9 -6 -4 -7 1 -3.5C3 -2 3 2 1 3.5C-4 7 -9 6 -13 0Z',class:'crest'},h);
+  el('ellipse',{cx:11+l[0]*2,cy:l[1]*4,rx:4.5,ry:2.6,class:'shine'},h);
+  for(const y of[-2.7,2.7])el('circle',{cx:17.3,cy:y,r:1,class:'nostril'},h);
+  const t=gaze-p.a,look=[Math.cos(t)*1.9,Math.sin(t)*1.9];
+  for(const e of[-1,1]){const y=e*8.6,q=el('g',{transform:`translate(4.5 ${y})`},h);
+    el('ellipse',{rx:5.8,ry:5.2,class:shut?'eyelid':'eyewhite'},q);
+    if(shut){el('path',{d:`M-4.6 ${e*.6}C-2 ${e*3.4} 2 ${e*3.4} 4.6 ${e*.6}`,class:'lid'},q);continue}
+    el('circle',{cx:look[0],cy:look[1],r:3.3,class:'iris '+iris},q);
+    el('circle',{cx:look[0]*1.15,cy:look[1]*1.15,r:2,class:'pupil'},q);
+    el('circle',{cx:look[0]+l[0]*1.6,cy:look[1]+l[1]*1.6,r:1,class:'glint'},q)}
+  return h}
+const mainHead=(g,p,tongue,gaze)=>snakeHead(g,p,{tongue,gaze});
+
+/* The hood: heads fanned around the main head, after the old pictures of many-headed snakes. As with Shesha and the Khmer nagas,
+   the body swells into one shoulder and a scalloped web joins the necks; as with the hydra, each neck leaves along the line of the
+   body, one behind another, and arches back. It opens on the inner side only, which keeps it clear of the word chips. */
+const SLOT=[36,84,132],CROWN=[56,57,56];                                        // degrees from straight ahead, and how far out
+const LEAVE=[13,29,47],TILT=[34,56,84],REST=[62,48,30],ROOT=20;                 // how far behind the head each neck leaves the body, how steeply, and how far back a resting head turns
+let shutEyes=()=>false;                                                         // the live page closes the eyes of some heads
+const turn=(p,deg)=>{const t=deg*Math.PI/180,f=forward(p),u=inward(p);return[f[0]*Math.cos(t)+u[0]*Math.sin(t),f[1]*Math.cos(t)+u[1]*Math.sin(t)]};
+const hoodSpots=(root,slots=SLOT)=>slots.map((s,i)=>{const d=turn(root,s),l=turn(root,s+REST[i]);return{d,x:root.x+d[0]*CROWN[i],y:root.y+d[1]*CROWN[i],a:Math.atan2(l[1],l[0])}});
+const shoulder=d=>8*Math.exp(-(((d-40)/26)**2));                                // the swelling, d behind the head
+// the middle of a neck: from r, off in direction d, arriving at the head P the way it looks. It bends only so far; the head turns the rest
+function neck(r,d,P,look){const out=Math.atan2(P.d[1],P.d[0]),off=Math.atan2(Math.sin(look-out),Math.cos(look-out)),a=out+clamp(off,-1.65,1.65),N=20,h=[Math.cos(a),Math.sin(a)],e=[P.x-h[0]*7,P.y-h[1]*7],L=Math.hypot(e[0]-r.x,e[1]-r.y),g=L*.55,k=L*.3,b=[r.x+d[0]*g,r.y+d[1]*g],c=[e[0]-h[0]*k,e[1]-h[1]*k],o=[r.x,r.y],pts=[];
+  for(let i=0;i<=N;i++){const t=i/N,u=1-t,f=j=>u*u*u*o[j]+3*u*u*t*b[j]+3*u*t*t*c[j]+t*t*t*e[j],v=j=>u*u*(b[j]-o[j])+2*u*t*(c[j]-b[j])+t*t*(e[j]-c[j]);
+    pts.push({x:f(0),y:f(1),a:Math.atan2(v(1),v(0))})}
+  return pts}
+/* body(d): the point of the body d behind the head.  necks: [{P, a}], where each head is and which way it looks.
+   `back` goes under the body and holds the outline of the whole shape and the web; `front` goes over it and holds the necks. */
+function hood(back,front,body,necks,opacity){
+  const lines=necks.map((n,i)=>{const p=body(LEAVE[i]),u=inward(p);return neck({x:p.x+u[0]*3,y:p.y+u[1]*3},turn(p,TILT[i]),n.P,n.a)}),N=lines[0].length-1,
+    long=lines.map(l=>{const a=l[0],b=l[N];return clamp(Math.hypot(b.x-a.x,b.y-a.y)/46,.55,1)}),
+    wide=j=>i=>5.5+7*long[j]*Math.exp(-(((i/N-.6)/.24)**2)),K=Math.round(N*.86),pt=p=>xy(p.x,p.y),main=[24,18,12,6,0].map(body),webs=[];
+  // the web: from neck to neck, its edge dipping towards the root between them
+  const span=(A,B,c)=>'M'+A.map(pt).join('L')+`Q${c} `+B.slice().reverse().map(pt).join('L')+'Z';
+  [main,...lines.map(l=>l.slice(0,K+1))].reduce((A,B)=>{const a=A[A.length-1],b=B[B.length-1],r=body(ROOT);
+    webs.push(span(A,B,xy((a.x+b.x)/2*.86+r.x*.14,(a.y+b.y)/2*.86+r.y*.14)));return B});
+  {const l=lines[lines.length-1].slice(0,Math.round(N*.5)),p=body(46),u=inward(p);webs.push(span([body(72),body(58)],l,xy(p.x+u[0]*13,p.y+u[1]*13)))}   // the slope of the shoulder
+  const shape=(g,cls)=>{const q=el('g',{class:cls,opacity},g);webs.forEach(d=>el('path',{d},q));lines.forEach((l,j)=>{const hw=wide(j);el('path',{d:band(l,hw,i=>-hw(i))},q)});return q};
+  shape(el('g',{class:'shade'},back),'').setAttribute('transform','translate(2.5 5)');
+  shape(back,'hoodline');
+  const w=el('g',{opacity},back);webs.forEach((d,i)=>el('path',{d,class:i<webs.length-1?'web':'slope'},w));
+  // the necks, the rearmost first, so that each lies over the one behind it
+  const q=el('g',{opacity},front);
+  lines.map((l,i)=>i).reverse().forEach(j=>{const l=lines[j],hw=wide(j),m=l.slice(5,-1),k=i=>hw(i+5)*.6*Math.min(1,.15+i/5),ink=i=>clamp((i-1)/7,0,1)*1.7;
+    el('path',{d:band(l,hw,i=>-hw(i)),class:'neck'},q);
+    el('path',{d:band(m,k,i=>-k(i)),class:'throat'},q);
+    el('path',{d:m.map((p,i)=>{if(i%2||i<2||i>m.length-2)return'';const n=outward(p),f=forward(p),w=k(i)-.5;
+      return`M${xy(p.x+n[0]*w,p.y+n[1]*w)}Q${xy(p.x-f[0]*3,p.y-f[1]*3)} ${xy(p.x-n[0]*w,p.y-n[1]*w)}`}).join(''),class:'scute'},q);
+    for(const e of[1,-1])el('path',{d:band(l,i=>e*hw(i),i=>e*(hw(i)-ink(i))),class:'crease'},q)});    // a line that thickens as the neck comes free
+  necks.forEach(({P,a,o=1},i)=>snakeHead(front,{x:P.x,y:P.y,a},{z:.74,iris:'h'+(i+1),shut:shutEyes(i),opacity:o}))}
 
 // a sightline arcs through the open middle of the field, so it never lies along the body it looks back over
 function sightline(A,T){const mx=(A.x+T.x)/2,my=(A.y+T.y)/2,D=Math.hypot(T.x-A.x,T.y-A.y),dy=CENTER[1]-my,
@@ -122,6 +195,11 @@ function patch(g,x,y,r,z,angles,was){const p=el('g',{transform:`translate(${x} $
   angles.forEach((d,j)=>el('path',{d:strokeD(j,d),class:'grain lit'},q));return p}
 
 const DROP='M0 -11C2 -5 7 -1 7 4A7 7 0 0 1 -7 4C-7 -1 -2 -5 0 -11Z';
+function drop(g,x,y,cls='',z=1,opacity=1){const q=el('g',{transform:`translate(${x} ${y}) scale(${z})`,opacity},g);
+  el('path',{d:DROP,class:'drop'+cls},q);el('path',{d:'M-4 3.5C-4 1 -2.6 -.8 -1.6 -2.4',class:'dropshine'},q)}
+// a stone in the path, with the light on it
+function stone(g,p,cls){el('ellipse',{rx:7.5,ry:5.5,transform:place(p),class:'stone '+cls},g);
+  if(!/draft|gone/.test(cls))el('ellipse',{cx:p.x+LIGHT[0]*2.6,cy:p.y+LIGHT[1]*2,rx:2.6,ry:1.3,class:'stoneshine'},g)}
 // a drop opened up: a vector, one bar per number
 function openDrop(g,x,y,t){const Z=4.2,q=el('g',{transform:`translate(${x} ${y})`},g);
   el('path',{d:DROP,transform:`scale(${Z})`,class:'opened'},q);
@@ -157,11 +235,13 @@ function drawStrata(ch,st,k){
   el('rect',{x:0,y:SBOT,width:900,height:560-SBOT,class:'bedrock'},cl);
   for(let l=0;l<=NL;l++)el('line',{x1:0,x2:900,y1:STOP+l*BAND,y2:STOP+l*BAND,class:'seam'},cl);
   // the body, laid straight on the surface
-  const B=90,HX=815;
-  el('rect',{x:first?-20:110,y:B-9,width:HX-(first?-20:110),height:18,rx:9,class:'body'},cl);
+  const B=90,HX=822;
+  const tail=first?-20:64,pts=[];for(let x=tail;x<=HX-8;x+=4)pts.push({x,y:B,a:0});
+  const wide=x=>(first?10:1.5+8.5*Math.pow(clamp((x-tail)/90,0,1),.6))-3*Math.exp(-(((x-HX+10)/13)**2))+shoulder(HX-8-x)/2,under=el('g',{},cl);
+  tube(cl,pts,pts.map(p=>wide(p.x)),tail);
   if(first)txt('…',{x:60,y:52,'text-anchor':'middle',class:'lensl'},root);
-  {const M={x:HX,y:B,a:0},r={x:HX-14,y:B},spots=hoodSpots(r,[1,0],[0,-1]);
-   hood(root,r,spots,M,1);spots.forEach(P=>hoodHead(root,P,1));mainHead(root,M)}
+  {const M={x:HX,y:B,a:0},on=d=>({x:HX-8-d,y:B,a:0});
+   hood(under,root,on,hoodSpots(on(ROOT),[26,68,110]).map(P=>({P,a:P.a})),1);mainHead(root,M)}
   const idx=[];for(let i=first;i<=last;i++)idx.push(i);
   idx.forEach(i=>{const t=toks[i],x=colX(i);
     el('rect',{x:-4,y:-4,width:8,height:8,transform:`translate(${x} ${B}) rotate(45)`,class:'scale '+t.src},root);chip(root,x,48,t.w,t.src)});
@@ -184,7 +264,7 @@ function drawStrata(ch,st,k){
     if(i===last)el('circle',{cx:colX(i),cy:y0(l)+10,r:16,class:'ring',opacity:newest(l)},root)});
   if(X.back){const g=el('g',{opacity:k.a},root);for(let l=1;l<=NL;l++)idx.forEach(i=>{const x=colX(i),y=y0(l);
     el('path',{d:`M${x} ${y+48}V${y+18}M${x-5} ${y+25}L${x} ${y+18}L${x+5} ${y+25}`,class:'backarrow'},g)})}
-  if(!X.back&&X.depth>0)active.forEach(i=>el('path',{d:DROP,transform:`translate(${colX(i)} ${dropY-4})`,class:'drop'+main(i)},root));
+  if(!X.back&&X.depth>0)active.forEach(i=>drop(root,colX(i),dropY-4,main(i)));
   (X.labels||[]).forEach(b=>{if(b.l>X.depth)return;const right=b.i===last;
     txt(b.t,{x:colX(b.i)+(right?32:0),y:y0(b.l)+(right?82:112),'text-anchor':right?'start':'middle',class:'dropl',opacity:newest(b.l)},root)});
   // the bottom: what the last drop holds becomes the pulls
@@ -204,8 +284,9 @@ function draw(ch,st,k){
   const sH=k.sH;                                     // where the head is (moves when the snake crawls)
   const Lb=(ch.len-.5)*sp,sB0=Math.max(S0,sH-Lb);    // where the body starts (the burrow, or the tail)
   const lumpS=sH-sp*(ch.hydra?2.4:.45);
-  const wAt=s=>{let w=4+14*Math.pow(clamp((s-(sH-Lb))/Math.min(Lb,170),0,1),.6);
-    if(st.lump)w+=20*Math.exp(-(((s-lumpS)/22)**2));return w};
+  const wAt=s=>{let w=3+17*Math.pow(clamp((s-(sH-Lb))/Math.min(Lb,170),0,1),.6);w-=.3*w*Math.exp(-(((s-sH+3)/13)**2));   // a tail at one end, a neck at the other
+    if(k.heads.length&&ch.hydra)w+=shoulder(sH-s)*k.heads[0].o;
+    if(st.lump)w+=18*Math.exp(-(((s-lumpS)/22)**2));return w};
   const ahead=i=>sTok(ch,i)>sH+2,laid=i=>!ahead(i)||(!!toks[i].src&&toks[i].src!=='work'&&!(st.veil!=null&&st.fan));
   const inCtx=i=>sTok(ch,i)>=sB0-1&&!ahead(i),covered=i=>laid(i)&&inCtx(i)&&sTok(ch,i)>=sB0+3;
   const g=el('g',{},gScene),Fh=at(sH+8),fw=forward(Fh);
@@ -218,18 +299,21 @@ function draw(ch,st,k){
 
   // the path: a worn trail where the head has been, and a stone for every word
   if(sH>S0+2)el('path',{d:pathAlong(S0,sH),class:'trail'+(st.gone?' gone':'')},g);
-  toks.forEach((t,i)=>{if(laid(i))el('ellipse',{rx:7,ry:5,transform:place(at(sTok(ch,i))),class:'stone '+t.src+(st.gone?' gone':'')},g)});
+  toks.forEach((t,i)=>{if(laid(i))stone(g,at(sTok(ch,i)),t.src+(st.gone?' gone':''))});
 
   // the body, from the burrow or the tail up to the head
+  const dark=()=>{const b=at(S0),f=forward(b),q=[];for(let d=-8;d<=21;d+=3)q.push(d<0?{x:b.x+d*f[0],y:b.y+d*f[1],a:b.a}:at(S0+d));   // the burrow's shade
+    el('path',{d:band(q,()=>12,()=>-12),fill:'url(#dark)','clip-path':'url(#mouth)'},g)};
+  if(sH>S0+2)dark();
+  const gUnder=el('g',{},g);                          // the outline of the hood goes here, beneath the body
   if(sH>S0+1){
-    const Lp=[],Rp=[];
-    for(let s=sB0;s<=sH+4;s+=3){const p=at(s),w=wAt(s)/2,n=outward(p);Lp.push([p.x+n[0]*w,p.y+n[1]*w]);Rp.push([p.x-n[0]*w,p.y-n[1]*w])}
-    el('path',{d:'M'+[...Lp,...Rp.reverse()].map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z',class:'body'},g);
-    if(sH-sB0>20)el('path',{d:pathAlong(sB0+8,sH-2),class:'spine'},g);
+    const pts=[],hw=[];for(let s=sB0;s<=sH+4;s+=3){pts.push(at(s));hw.push(wAt(s)/2)}
+    tube(g,pts,hw,sB0-sH+1e4);
+    if(sB0<=S0)dark();
     // the words the body lies over show through as scales
-    toks.forEach((t,i)=>{const s=sTok(ch,i);if(!covered(i)||s>sH-2)return;const p=at(s),r=Math.max(2.5,wAt(s)*.2);
-      el('rect',{x:-r,y:-r,width:2*r,height:2*r,transform:place({...p,a:p.a+Math.PI/4}),class:'scale '+(st.gone?'':t.src)},g)})}
-  mainHead(g,Fh,st.fan&&k.a>.3?k.a:0);
+    toks.forEach((t,i)=>{const s=sTok(ch,i);if(!covered(i)||s>sH-2)return;const p=at(s),r=Math.max(2.8,wAt(s)*.21);
+      el('rect',{x:-r,y:-r,width:2*r,height:2*r,rx:1.2,transform:place({...p,a:p.a+Math.PI/4}),class:'scale '+(st.gone?'':t.src)},g)})}
+  const tongue=st.fan&&k.a>.3?k.a:0;let gaze=Fh.a;
 
   // the KV cache: scent dots on each scale under the body (one per head, or one shared), rings where a word is tasted now
   if(sH>S0+1&&(st.marks||st.retaste)){const gm=el('g',{},gScene),fresh=new Set(st.fresh||[]),kv=st.kv||3;
@@ -245,14 +329,13 @@ function draw(ch,st,k){
       el('circle',{cx:p.x+u[0]*20,cy:p.y+u[1]*20,r:2.5+6*Math.sqrt(.15+.75*f),class:'guess'},gg)})}
 
   // a drop left at a stone (an encoder state), kept after the body has moved on
-  (st.kept||[]).forEach(i=>{const p=at(sTok(ch,i)),u=inward(p);el('path',{d:DROP,transform:`translate(${p.x+u[0]*17} ${p.y+u[1]*17}) scale(.9)`,class:'drop main',opacity:k.a},gScene)});
+  (st.kept||[]).forEach(i=>{const p=at(sTok(ch,i)),u=inward(p);drop(gScene,p.x+u[0]*20,p.y+u[1]*20,' main',.9,k.a)});
 
   // attention. Transformers have a hood of heads; an earlier snake can only turn its one head.
-  const gs=el('g',{},gScene),gh=el('g',{},gScene),R0=at(Math.max(sB0,sH-sp*.35)),labels=[];
+  const gs=el('g',{},gScene),gFeel=el('g',{opacity:k.a},gScene),gh=el('g',{},gScene),R0=at(Math.max(sB0,sH-ROOT)),labels=[],necks=[];
   if(st.reachAll&&k.a>0){const ga=el('g',{opacity:k.a},gs);toks.forEach((_,i)=>{if(!inCtx(i))return;const p=at(sTok(ch,i));el('line',{x1:p.x,y1:p.y,x2:R0.x,y2:R0.y,class:'allthread'},ga)})}
   if(k.heads.length){
-    let near=0;const up=inward(R0),spots=ch.hydra?hoodSpots(R0,forward(R0),up):[{x:Fh.x+up[0]*8,y:Fh.y+up[1]*8,d:up}];
-    if(ch.hydra)hood(gh,R0,spots,{x:Fh.x-fw[0]*3,y:Fh.y-fw[1]*3},Math.max(...k.heads.map(h=>h.o)));
+    let near=0;const up=inward(R0),spots=ch.hydra?hoodSpots(R0):[{x:Fh.x+up[0]*8,y:Fh.y+up[1]*8,d:up}];
     k.heads.forEach(hd=>{const P=spots[hd.i],cls='h'+(hd.i+1);let a=P.a;
       if(!hd.idle){const look=(s,w,g2)=>{const q=at(s),L=sightline(P,q);
           el('path',{d:L.d,class:'sight '+cls,'stroke-width':.8+3*w,opacity:.35+.65*w},g2);return{q,L}};
@@ -260,11 +343,12 @@ function draw(ch,st,k){
         const{q,L}=look(hd.s,hd.pw,g2);el('circle',{cx:q.x,cy:q.y,r:9,class:'bite '+cls},g2);
         a=Math.atan2(L.C.y-P.y,L.C.x-P.x);
         // a long look is labelled on its arc; short ones are listed behind the hood, away from the spots
-        if(hd.name&&L.D>175)labels.push({t:hd.name,...L.label,c:hd.i+1});
+        if(hd.name&&L.D>200)labels.push({t:hd.name,...L.label,c:hd.i+1});
         else if(hd.name){const b=spots[spots.length-1],anc=b.d[0]<-.3?'end':b.d[0]>.3?'start':'middle';
-          labels.push({t:hd.name,x:b.x+b.d[0]*21,y:b.y+b.d[1]*21+(b.d[1]<0?-15:15)*near+++4,c:hd.i+1,anc})}}
-      if(ch.hydra)hoodHead(gh,{x:P.x,y:P.y,a},hd.o)});
-    if(ch.hydra)mainHead(gh,Fh,st.fan&&k.a>.3?k.a:0)}
+          labels.push({t:hd.name,x:b.x+b.d[0]*25,y:b.y+b.d[1]*25+(b.d[1]<0?-15:15)*near+++4,c:hd.i+1,anc})}}
+      if(ch.hydra)necks.push({P,a,o:hd.o});else gaze=a});
+    if(ch.hydra)hood(gUnder,gh,d=>at(Math.max(sB0,sH-d)),necks,Math.max(...k.heads.map(h=>h.o)))}
+  mainHead(gh,Fh,tongue,gaze);
 
   // word chips beside the path, on the rim side; they never move
   const gc=el('g',{},gScene),spot=toks.map((t,i)=>chipAt(sTok(ch,i),t.w));
@@ -276,18 +360,16 @@ function draw(ch,st,k){
   if(st.draft&&k.a>0){const gd=el('g',{opacity:k.a},gScene),base=atOf(st)+1,sEnd=sTok(ch,base+st.draft.length-1);
     el('path',{d:pathAlong(sH+30,sEnd+4),class:'scout'},gd);
     st.draft.forEach((w,j)=>{const s=sTok(ch,base+j),p=at(s),v=st.verdict?.[j],c=chipAt(s,w);
-      el('ellipse',{rx:7,ry:5,transform:place(p),class:'stone draft'},gd);
+      stone(gd,p,'draft');
       const cw=chip(gd,c.x,c.y,w,'draft'+verdict(v));
       if(v!=null){const n=inward(p);mark(gd,p.x+n[0]*20,p.y+n[1]*20,v)}});
-    const sg=el('g',{transform:place(at(sEnd+12))},gd);
-    el('path',{d:'M-6 -6C3 -7 10 -3 10 0C10 3 3 7 -6 6Z',class:'scouthead'},sg);
-    for(const y of[-3,3])el('circle',{cx:4,cy:y,r:1.3,class:'eye'},sg)}
+    snakeHead(gd,at(sEnd+12),{z:.62,cls:'chalk'})}
   // chalk: several attempts from the same spot, one above the other (training on preferences or on checked answers)
   if(st.forks&&k.a>0){const gf=el('g',{opacity:k.a},gScene),n=st.forks.length,gap=n>2?100:120,x0=Fh.x+70;
     st.forks.forEach((f,j)=>{const y=Fh.y+(j-(n-1)/2)*gap,ws=f.w.map(w=>chipW(w)+9),end=x0+ws.reduce((a,b)=>a+b,0);
       el('path',{d:`M${Fh.x+22} ${Fh.y}C${Fh.x+52} ${Fh.y} ${x0-42} ${y} ${x0-6} ${y}L${end} ${y}`,class:'scout'+verdict(f.ok)},gf);
       let x=x0;f.w.forEach((w,q)=>{const cx=x+ws[q]/2;x+=ws[q];
-        el('ellipse',{cx,cy:y,rx:7,ry:5,class:'stone draft'},gf);chip(gf,cx,y-22,w,'draft'+verdict(f.ok))});
+        stone(gf,{x:cx,y,a:0},'draft');chip(gf,cx,y-22,w,'draft'+verdict(f.ok))});
       if(f.ok!=null)mark(gf,end+13,y,f.ok);
       if(f.score)txt(f.score,{x:end+24,y:y+5,class:'spotp score'},gf)})}
 
@@ -298,7 +380,7 @@ function draw(ch,st,k){
       openDrop(gt,x,y,{...t,gap})})}
 
   // stomach contents, notes: in the open field behind the head, above the body
-  const up=inward(Fh),off=ch.hydra||up[1]<0?92:58,open=[Math.max(170,Fh.x+up[0]*off-fw[0]*120),Fh.y+up[1]*off-fw[1]*120];
+  const up=inward(Fh),off=ch.hydra?108:up[1]<0?92:58,open=[Math.max(170,Fh.x+up[0]*off-fw[0]*120),Fh.y+up[1]*off-fw[1]*120];
   if(st.lump&&k.a>0){const p=at(lumpS);note(['swallowed',...st.lump.map(l=>l[0])],...open,k.a,{up,alph:st.lump.map(l=>l[1]),to:{x:p.x+up[0]*18,y:p.y+up[1]*18}})}
   if(st.note&&k.a>0)note([st.note.h,...st.note.lines],...(st.note.xy||open),k.a,st.note.xy?{}:{up});
 
@@ -307,7 +389,7 @@ function draw(ch,st,k){
     const angs=[0,.62,-.62,1.24,-1.24,1.8];
     st.fan.forEach(([w,p,c],i)=>{const a=angs[i],r=8+22*Math.sqrt(p),x=clamp(Fh.x+v[0]*Math.cos(a)-v[1]*Math.sin(a),r+4,896-r),y=Fh.y+v[0]*Math.sin(a)+v[1]*Math.cos(a);
       const uu=unit(x-Fh.x,y-Fh.y),cc=c?' cut':'';   // c: cut by top-k / top-p
-      el('line',{x1:Fh.x,y1:Fh.y,x2:x-uu[0]*r,y2:y-uu[1]*r,class:'feeler'+cc},gf);
+      el('line',{x1:Fh.x+uu[0]*22,y1:Fh.y+uu[1]*22,x2:x-uu[0]*r,y2:y-uu[1]*r,class:'feeler'+cc},gFeel);
       el('circle',{cx:x,cy:y,r,class:'spotc'+cc+(w===st.truth?' truth':'')},gf);
       const tx=x+uu[0]*(r+6),tw=w.length*8,off=Math.abs(uu[0])>=.35&&(uu[0]>0?tx+tw>898:tx-tw<2);     // no room beside the spot: the word goes above it
       const anc=off||Math.abs(uu[0])<.35?'middle':uu[0]>0?'start':'end';

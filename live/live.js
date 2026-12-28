@@ -6,11 +6,7 @@ const shownAs=w=>w==='[EOS]'?'(the end)':w.startsWith('##')?'-'+w.slice(2):w;   
 const btn=(cls,text,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=fn;return b};
 const full=()=>S.words.length>=MOST;
 
-// eyes closed: the engine draws each head of the hood in order, so count them as they go by
-let nth=0;const hood0=hood,head0=hoodHead;
-hood=function(...a){nth=0;hood0(...a)};
-hoodHead=function(g,p,o){head0(g,p,o);if(!S.closed.has(HOOD[nth++]?.id))return;
-  g.lastChild.querySelectorAll('.eye').forEach(e=>{const y=+e.getAttribute('cy');e.remove();el('line',{x1:1.5,x2:7,y1:y,y2:y,class:'lid'},g.lastChild)})};
+shutEyes=i=>S.closed.has(HOOD[i]?.id);
 
 function think(){const{ids,from}=felt(S.words,S.len),r=MODEL.run(ids,{closed:S.closed}),p=MODEL.softmax(r.logits,S.temp);
   const see=id=>{const[l,h]=id.split('.');return looks(r.look[l][h],S.words,from)};
